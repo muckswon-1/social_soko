@@ -1,0 +1,100 @@
+
+
+# =========================
+# Dependencies
+# =========================
+node_modules/
+.pnp
+.pnp.js
+
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+
+# =========================
+# Build Output
+# =========================
+build/
+dist/
+.react-router/
+.cache/
+.tmp/
+temp/
+
+
+# =========================
+# Vite / React / Tooling
+# =========================
+.vite/
+vite.svg
+
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# =========================
+# Tests / Coverage
+# =========================
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+
+# =========================
+# TypeScript / Generated Files
+# =========================
+*.tsbuildinfo
+
+
+# =========================
+# Docker / Local Volumes
+# Do NOT ignore Dockerfile or compose.yaml
+# =========================
+.docker/
+docker-data/
+
+
+# =========================
+# OS / Editor Files
+# =========================
+.DS_Store
+Thumbs.db
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+.idea/
+
+
+# =========================
+# AI / Local Assistant Files
+# =========================
+.aider*
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v4
+
+
+# =========================
+# Misc Local Files
+# =========================
+*.local
+*.bak
+*.swp
+*.swo
