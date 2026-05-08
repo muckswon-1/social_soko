@@ -8,6 +8,8 @@ import {
 
 export default [
   index("routes/_index.jsx"),
+  route("popular","routes/popular.jsx"),
+  route("explore","routes/explore.jsx"),
   // root route
   route("login", "./routes/auth/login.jsx"),
   route("logout", "routes/auth/logout.jsx"),

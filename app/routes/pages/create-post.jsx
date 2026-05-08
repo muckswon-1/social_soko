@@ -114,7 +114,7 @@ function PostComposer(){
         
         type="button" className="post-composer__close"><CloseIcon className="icon-svg--lg post-composer__close-icon" /></button>
       </div>
-       <PostForm businessId={businessId} onCreated={() => {}}/>
+       <PostForm onCreated={() => {}}/>
     </div>
   )
 }

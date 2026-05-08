@@ -249,7 +249,7 @@ function PostCard({
               {mainMedia.type === "video" ? (
                 <video
                   className="post-media__el"
-                  src={mainMedia}
+                  src={mainMediaUrl}
                   controls
                   preload="metadata"
                   onClick={(e) => e.stopPropagation()}

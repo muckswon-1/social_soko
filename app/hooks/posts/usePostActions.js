@@ -90,28 +90,70 @@ export default function usePostActions() {
    *
    * @type {ApplyFeedCache}
    */
+  // const applyToFeedCache = useCallback(
+  //   (postId, updater) => {
+  //     dispatch(
+  //       postsApi.util.updateQueryData(
+  //         "getPosts",
+  //         undefined,
+  //         /**
+  //          * @param {{posts: PostDetail[], meta: import('./usePostsFeed').FeedMeta}} draft
+  //          */
+  //         (draft) => {
+  //           if (!draft?.posts) return;
+
+  //           const target = draft.posts.find((p) => p.id === postId);
+  //           if (!target) return;
+
+  //           updater(target);
+  //         },
+  //       ),
+  //     );
+  //   },
+  //   [dispatch],
+  // );
+
+  const FEED_CACHE_TARGETS = [
+    {
+      endpointName: "getHomeFeed",
+      args: {page: 1, limit: 20}
+    },
+    {
+      endpointName: "getPopularFeed",
+      args: {page: 1, limit:20}
+    },
+    {
+      endpointName: "getExploreFeed",
+      args: {page: 1, limit:20}
+    }
+  ];
+
   const applyToFeedCache = useCallback(
     (postId, updater) => {
-      dispatch(
-        postsApi.util.updateQueryData(
-          "getPosts",
-          undefined,
-          /**
-           * @param {{posts: PostDetail[], meta: import('./usePostsFeed').FeedMeta}} draft
-           */
-          (draft) => {
-            if (!draft?.posts) return;
+      FEED_CACHE_TARGETS.forEach(({endpointName, args}) => {
+        dispatch(
+          postsApi.util.updateQueryData(
+            endpointName,
+            args,
+            (draft) => {
+              if(!draft?.posts) return;
 
-            const target = draft.posts.find((p) => p.id === postId);
-            if (!target) return;
+              const target = draft.posts.find((p) => p.id === postId);
+              if(!target) return;
 
-            updater(target);
-          },
-        ),
-      );
+              updater(target);
+
+            }
+          )
+        )
+      })
+
+      
     },
-    [dispatch],
-  );
+    [dispatch]
+  )
+    
+  
 
   const [likePost] = useLikePostMutation();
   const [dislikePost] = useDislikePostMutation();
@@ -301,6 +343,7 @@ export default function usePostActions() {
    * @returns {Promise<void>}
    */
   const handleDeletePost = async (postId) => {
+    //TODO: implement delete post
     console.log("Post Deleted", postId);
   };
 
@@ -311,6 +354,7 @@ export default function usePostActions() {
    * @returns {Promise<void>}
    */
   const handleMutePost = async (postId) => {
+    //TODO: implement mute post
     console.log("Post muted", postId);
   };
 
@@ -322,6 +366,7 @@ export default function usePostActions() {
    * @returns {Promise<void>}
    */
   const handleReportPost = async (postId, reason) => {
+    //TODO: implement report post
     console.log("Post reported", postId, reason);
   };
 

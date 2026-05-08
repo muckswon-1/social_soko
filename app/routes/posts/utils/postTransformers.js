@@ -99,8 +99,6 @@ export function mapApiPostBusinessToUiPostBusiness(raw) {
         throw new Error("mapApiPostBusinessToUiPostBusiness: raw post business is required");
     }
 
-  
-
     return {
         id: raw.id,
         name: raw.name,
@@ -178,33 +176,51 @@ export function mapApiCommentToUiComment(raw) {
  * @returns {PostDetail}
  * 
  */
-
 export function mapApiPostToUiPost(raw) {
+  if (!raw) {
+    throw new Error("mapApiPostToUiPost: raw post is required");
+  }
 
+  return {
+    id: raw.id || "",
+    businessId: raw.business_id || "",
+    userId: raw.user_id || "",
 
-   
-    if(!raw) {
-        throw new Error("mapApiPostToUiPost: raw post is required")
-    }
-    return {
-        id: raw.id || "",
-        business: mapApiPostBusinessToUiPostBusiness(raw.business),
-        content: raw.content || "",
-        imageUrls: Array.isArray(raw.image_urls) ? raw.image_urls : [],
-        videoUrls: Array.isArray(raw.video_urls) ? raw.video_urls : [],
-        visibility: raw.visibility || "public",
-        stats: raw.stats,
-        currentUserLiked: raw.current_user_liked || false,
-        currentUserDisliked: raw.current_user_disliked || false,
-        currentUserBookmarked: raw.current_user_bookmarked || false,
-        postType: raw.post_type,
-        title: raw.title,
-        createdAt: raw.created_at || null,
-        updatedAt:  raw.updated_at || null,
-        author: mapApiAuthorToUiAuthor(raw.author)
+    business: mapApiPostBusinessToUiPostBusiness(raw.business),
+    author: mapApiAuthorToUiAuthor(raw.author),
 
-    }
+    title: raw.title || "",
+    content: raw.content || "",
+
+    imageUrls: Array.isArray(raw.image_urls) ? raw.image_urls : [],
+    videoUrls: Array.isArray(raw.video_urls) ? raw.video_urls : [],
+
+    visibility: raw.visibility || "public",
+    postType: raw.post_type || "social",
+    groupId: raw.group_id || null,
+
+    createdAt: raw.created_at || null,
+    updatedAt: raw.updated_at || null,
+
+    stats: {
+      likesCount: raw.stats?.likesCount ?? raw.stats?.likes_count ?? 0,
+      dislikesCount: raw.stats?.dislikesCount ?? raw.stats?.dislikes_count ?? 0,
+      bookmarksCount: raw.stats?.bookmarksCount ?? raw.stats?.bookmarks_count ?? 0,
+      viewsCount: raw.stats?.viewsCount ?? raw.stats?.views_count ?? 0,
+      commentsCount: raw.stats?.commentsCount ?? raw.stats?.comments_count ?? 0,
+    },
+
+    currentUserLiked: Boolean(raw.current_user_liked),
+    currentUserDisliked: Boolean(raw.current_user_disliked),
+    currentUserBookmarked: Boolean(raw.current_user_bookmarked),
+
+    viewerMembershipRole: raw.viewer_membership_role || null,
+    viewerIsMember: Boolean(raw.viewer_is_member),
+    canComment: Boolean(raw.can_comment),
+  };
 }
+
+
 
 
 /**
@@ -231,32 +247,57 @@ export function mapApiPostToUiPost(raw) {
 
  
 /**
- * 
- * @param {AxiosResponse} response 
- * @returns {{posts: PostDetail[], meta: FeedMeta }} 
+ * @typedef {"home" | "popular" | "explore"} FeedType
  */
- export function normaliseFeedResponse(response) {
 
-    if(!response) throw new Error("normalizeFeedResponse: Response is required");
+/**
+ * Normalises a post feed response from home, popular, or explore.
+ *
+ * Backend shape:
+ * {
+ *   success: boolean,
+ *   feedType: "home" | "popular" | "explore",
+ *   posts: [],
+ *   meta: {}
+ * }
+ *
+ * UI shape:
+ * {
+ *   success: boolean,
+ *   feedType: FeedType,
+ *   posts: PostDetail[],
+ *   meta: FeedMeta | null
+ * }
+ *
+ * @param {any} response
+ * @returns {{
+ *   success: boolean,
+ *   feedType: FeedType | string | null,
+ *   posts: PostDetail[],
+ *   meta: FeedMeta | null
+ * }}
+ */
+export function normalisePostFeedResponse(response) {
+  if (!response) {
+    return {
+      success: false,
+      feedType: null,
+      posts: [],
+      meta: null,
+    };
+  }
 
-    const rawPosts = Array.isArray(response.posts) ? response.posts: [];
+  const rawPosts = Array.isArray(response.posts) ? response.posts : [];
+
+  return {
+    success: Boolean(response.success),
+    feedType: response.feedType || null,
+    posts: rawPosts.map(mapApiPostToUiPost),
+    meta: response.meta || null,
+  };
+}
 
 
-     const posts = rawPosts.map((rawPost) => {
-
-        const normalised = mapApiPostToUiPost(rawPost);
-
-        return normalised
-     });
-
-   
-
-
-    const meta = !Array.isArray(response) && response.meta ? response.meta : null;
-
-   
-    return {posts, meta}
- }
 
  /**
   * @param {AxiosResponse} response

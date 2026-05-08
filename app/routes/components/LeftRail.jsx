@@ -31,12 +31,31 @@ const LeftRail = () => {
 
       <div className="left-rail__section">
         <NavLink
+          to="/popular"
+          className={({isActive}) => getLinkClassName(isActive)}
+        >
+          Popular
+        </NavLink>
+      </div>
+
+       <div className="left-rail__section">
+        <NavLink
+          to="/explore"
+          className={({isActive}) => getLinkClassName(isActive)}
+        >
+          Explore
+        </NavLink>
+      </div>
+
+       <div className="left-rail__section">
+        <NavLink
           to="/business"
           className={() => getLinkClassName(isBusinessActive)}
         >
           Business
         </NavLink>
       </div>
+      
     </nav>
   );
 };

@@ -3,7 +3,7 @@
 import {
   normaliseCommentFeedResponse,
   normaliseCreateCommentResponse,
-  normaliseFeedResponse,
+  normalisePostFeedResponse,
   normalisePostActionResponse,
   normalisePostDetailResponse,
   normaliseRepliesResponse,
@@ -12,8 +12,7 @@ import {
 } from "../routes/posts/utils/postTransformers";
 
 import { apiSlice } from "./apiSlice";
-import { normaliseErrorResponse } from "./servicesTransformers";
-
+import {normaliseGenericErrorResponse} from "./servicesTransformers"
 /**
  * @typedef {import("../types/comment").CreateCommentForm} CreateCommentForm
  * @typedef {import("../types/comment").Comment} Comment
@@ -62,44 +61,200 @@ export const postsApi = apiSlice.injectEndpoints({
 
   endpoints: (builder) => ({
     /**
-     * Fetch the main posts feed.
-     *
-     * GET /api/v1/posts/feed
-     *
-     * @returns {{ posts: PostDetail[], meta: import("../types/post").FeedMeta }}
-     */
-    getPosts: builder.query({
-      /**
-       * @returns {FetchArgs}
-       */
-      query: () => ({
-        url: `/posts/feed`,
-        method: "GET",
-      }),
+ * Fetch home feed posts.
+ *
+ * Guest users:
+ * - returns public home feed
+ *
+ * Logged-in users:
+ * - returns viewer-aware home feed with liked/bookmarked/member/comment permissions
+ *
+ * GET /api/v1/posts/feed/home
+ *
+ * @param {{ page?: number; limit?: number } | void} args
+ * @returns {{
+ *   success: boolean;
+ *   feedType: string | null;
+ *   posts: PostDetail[];
+ *   meta: import("../types/post").FeedMeta | null;
+ * }}
+ */
+getHomeFeed: builder.query({
+  /**
+   * @param {{ page?: number; limit?: number } | void} args
+   * @returns {FetchArgs}
+   */
+  query: (args = {}) => {
+    const { page = 1, limit = 20 } = args || {};
 
-      /**
-       * @param {any} response
-       * @returns {{ posts: PostDetail[], meta: import("../types/post").FeedMeta }}
-       */
-      transformResponse: (response) => normaliseFeedResponse(response),
+    return {
+      url: `/posts/feed/home?page=${page}&limit=${limit}`,
+      method: "GET",
+    };
+  },
 
-      /**
-       * @param {any} response
-       */
-      transformErrorResponse: (response) => normaliseErrorResponse(response),
+  /**
+   * @param {any} response
+   * @returns {{
+   *   success: boolean;
+   *   feedType: string | null;
+   *   posts: PostDetail[];
+   *   meta: import("../types/post").FeedMeta | null;
+   * }}
+   */
+  transformResponse: (response) => normalisePostFeedResponse(response),
 
-      /**
-       * @param {{ posts: PostDetail[] } | undefined} result
-       */
-      providesTags: (result) => {
-        if (!result) return [{ type: "Posts", id: "LIST" }];
+  /**
+   * @param {any} response
+   */
+  transformErrorResponse: (response) =>  normaliseGenericErrorResponse  (response),
 
-        return [
-          { type: "Posts", id: "LIST" },
-          ...result.posts.map((post) => ({ type: "Posts", id: post.id })),
-        ];
-      },
-    }),
+  /**
+   * @param {{ posts: PostDetail[] } | undefined} result
+   */
+  providesTags: (result) => {
+    if (!result) return [{ type: "Posts", id: "HOME_FEED" }];
+
+    return [
+      { type: "Posts", id: "HOME_FEED" },
+      ...result.posts.map((post) => ({ type: "Posts", id: post.id })),
+    ];
+  },
+}),
+
+
+
+
+/**
+ * Fetch popular feed posts.
+ *
+ * Guest users:
+ * - returns public popular posts
+ *
+ * Logged-in users:
+ * - returns viewer-aware popular feed with liked/bookmarked/member/comment permissions
+ *
+ * GET /api/v1/posts/feed/popular
+ *
+ * @param {{ page?: number; limit?: number } | void} args
+ * @returns {{
+ *   success: boolean;
+ *   feedType: string | null;
+ *   posts: PostDetail[];
+ *   meta: import("../types/post").FeedMeta | null;
+ * }}
+ */
+getPopularFeed: builder.query({
+  /**
+   * @param {{ page?: number; limit?: number } | void} args
+   * @returns {FetchArgs}
+   */
+  query: (args = {}) => {
+    const { page = 1, limit = 20 } = args || {};
+
+    return {
+      url: `/posts/feed/popular?page=${page}&limit=${limit}`,
+      method: "GET",
+    };
+  },
+
+  /**
+   * @param {any} response
+   * @returns {{
+   *   success: boolean;
+   *   feedType: string | null;
+   *   posts: PostDetail[];
+   *   meta: import("../types/post").FeedMeta | null;
+   * }}
+   */
+  transformResponse: (response) => normalisePostFeedResponse(response),
+
+  /**
+   * @param {any} response
+   */
+  transformErrorResponse: (response) => normaliseGenericErrorResponse(response),
+
+  /**
+   * @param {{ posts: PostDetail[] } | undefined} result
+   */
+  providesTags: (result) => {
+    if (!result) return [{ type: "Posts", id: "POPULAR_FEED" }];
+
+    return [
+      { type: "Posts", id: "POPULAR_FEED" },
+      ...result.posts.map((post) => ({ type: "Posts", id: post.id })),
+    ];
+  },
+}),
+
+
+/**
+ * Fetch explore feed posts.
+ *
+ * Guest users:
+ * - returns public explore/discovery posts
+ *
+ * Logged-in users:
+ * - returns viewer-aware explore feed with liked/bookmarked/member/comment permissions
+ *
+ * GET /api/v1/posts/feed/explore
+ *
+ * @param {{ page?: number; limit?: number } | void} args
+ * @returns {{
+ *   success: boolean;
+ *   feedType: string | null;
+ *   posts: PostDetail[];
+ *   meta: import("../types/post").FeedMeta | null;
+ * }}
+ */
+getExploreFeed: builder.query({
+  /**
+   * @param {{ page?: number; limit?: number } | void} args
+   * @returns {FetchArgs}
+   */
+  query: (args = {}) => {
+    const { page = 1, limit = 20 } = args || {};
+
+    return {
+      url: `/posts/feed/explore?page=${page}&limit=${limit}`,
+      method: "GET",
+    };
+  },
+
+  /**
+   * @param {any} response
+   * @returns {{
+   *   success: boolean;
+   *   feedType: string | null;
+   *   posts: PostDetail[];
+   *   meta: import("../types/post").FeedMeta | null;
+   * }}
+   */
+  transformResponse: (response) => normalisePostFeedResponse(response),
+
+  /**
+   * @param {any} response
+   */
+  transformErrorResponse: (response) => normaliseGenericErrorResponse(response),
+
+  /**
+   * @param {{ posts: PostDetail[] } | undefined} result
+   */
+  providesTags: (result) => {
+    if (!result) return [{ type: "Posts", id: "EXPLORE_FEED" }];
+
+    return [
+      { type: "Posts", id: "EXPLORE_FEED" },
+      ...result.posts.map((post) => ({ type: "Posts", id: post.id })),
+    ];
+  },
+}),
+
+
+
+
+
+
 
     getPostById: builder.query({
       /**
@@ -326,7 +481,7 @@ fetchComments: builder.query({
         formData.append("post_image", file);
 
         return {
-          url: `/posts/upload-post-image/${postId}`,
+          url: `/posts/image-upload/${postId}`,
           method: "POST",
           body: formData,
         };
@@ -374,7 +529,7 @@ fetchComments: builder.query({
         formData.append("post_video", file);
 
         return {
-          url: `/posts/upload-post-video/${postId}`,
+          url: `/posts/video-upload/${postId}`,
           method: "POST",
           body: formData,
         };
@@ -708,7 +863,6 @@ fetchComments: builder.query({
 });
 
 export const {
-  useGetPostsQuery,
   useGetPostByIdQuery,
   useCreatePostMutation,
   useCreateCommentMutation,
@@ -721,5 +875,8 @@ export const {
   useDislikePostMutation,
   useBookmarkPostMutation,
   useCreatePostViewMutation,
-  useLazyGetCommentRepliesQuery
+  useLazyGetCommentRepliesQuery,
+  useGetHomeFeedQuery,
+  useGetPopularFeedQuery,
+  useGetExploreFeedQuery
 } = postsApi;

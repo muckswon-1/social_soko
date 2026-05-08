@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux"
 import { selectAuthUser } from "../../features/auth/authSlice"
-import { useGetPostsQuery } from "../../services/postsApi";
+import { useGetHomeFeedQuery } from "../../services/postsApi";
 import { useMemo } from "react";
 import usePostActions from "./usePostActions";
 

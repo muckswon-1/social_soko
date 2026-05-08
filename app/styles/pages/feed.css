@@ -1,17 +1,71 @@
-/* src/styles/feed/feed.css */
+/* src/styles/pages/feed.css */
 
-/* Match GuestFeedPage layout structure, but for authenticated feed */
+/* ==========================
+   Authenticated Feed Layout
+   Used by:
+   - HomeFeedPage
+   - PopularFeedPage
+   - ExploreFeedPage
+   ========================== */
+
 .feed {
     width: 100%;
 }
 
+/* Main feed column */
 .feed__inner {
     width: 100%;
     max-width: 980px;
-    /* keep consistent, tweak later if needed */
     margin: 0 auto;
     padding: var(--spacing-md);
 }
+
+/* ==========================
+   Feed Header
+   ========================== */
+
+.feed__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.feed__header-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.feed__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.2;
+}
+
+.feed__subtitle {
+    font-size: 0.9rem;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.6));
+    line-height: 1.45;
+}
+
+.feed__header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.feed__syncing {
+    font-size: 0.8rem;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.55));
+    white-space: nowrap;
+}
+
+/* ==========================
+   Feed List
+   ========================== */
 
 .feed__list {
     display: grid;
@@ -19,27 +73,257 @@
     gap: var(--spacing-md);
 }
 
+/* ==========================
+   Loading / Error / Empty States
+   ========================== */
+
 .feed__state {
-    padding: var(--spacing-md);
+    width: 100%;
+    padding: var(--spacing-lg, 2rem);
+    border-radius: var(--radius-md);
+    background-color: var(--card-bg-color);
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.65));
+    text-align: center;
     font-size: 0.9rem;
-    color: var(--text-muted);
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.feed__state-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: var(--spacing-xs);
+}
+
+.feed__state-text {
+    font-size: 0.9rem;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.65));
 }
 
 .feed__state--error {
-    color: #c62828;
+    color: var(--danger-color, #c62828);
 }
 
-[data-theme="dark"] .feed__state--error {
+.feed__state--error .feed__state-title {
+    color: var(--danger-color, #c62828);
+}
+
+.feed__retry-btn {
+    margin-top: var(--spacing-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    background-color: var(--card-bg-color);
+    color: var(--text-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.05s ease;
+}
+
+.feed__retry-btn:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-color: var(--accent-color);
+}
+
+.feed__retry-btn:active {
+    transform: translateY(1px);
+}
+
+/* ==========================
+   Pagination / Meta
+   ========================== */
+
+.feed__meta {
+    margin-top: var(--spacing-md);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.55));
+}
+
+.feed__pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.feed__pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    background-color: var(--card-bg-color);
+    color: var(--text-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.feed__pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.feed__pagination-label {
+    font-size: 0.8rem;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.55));
+}
+
+/* ==========================
+   Optional Feed Controls
+   For future sort/filter tabs
+   ========================== */
+
+.feed__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.feed__tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+}
+
+.feed__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--muted-text-color, rgba(0, 0, 0, 0.6));
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.feed__tab:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+    color: var(--text-color);
+}
+
+.feed__tab--active {
+    background-color: var(--accent-soft-bg, rgba(0, 123, 255, 0.08));
+    color: var(--accent-color);
+}
+
+/* ==========================
+   Dark Mode
+   ========================== */
+
+[data-theme="dark"] .feed__subtitle,
+[data-theme="dark"] .feed__syncing,
+[data-theme="dark"] .feed__meta,
+[data-theme="dark"] .feed__pagination-label,
+[data-theme="dark"] .feed__state-text {
+    color: rgba(255, 255, 255, 0.68);
+}
+
+[data-theme="dark"] .feed__state {
+    background-color: var(--card-bg-color);
+    color: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="dark"] .feed__state--error,
+[data-theme="dark"] .feed__state--error .feed__state-title {
     color: #ff8a8a;
 }
 
-/* Mobile */
+[data-theme="dark"] .feed__retry-btn,
+[data-theme="dark"] .feed__pagination-btn {
+    background-color: var(--card-bg-color);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: var(--text-color);
+}
+
+[data-theme="dark"] .feed__retry-btn:hover,
+[data-theme="dark"] .feed__pagination-btn:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--accent-color);
+}
+
+[data-theme="dark"] .feed__tab {
+    color: rgba(255, 255, 255, 0.68);
+}
+
+[data-theme="dark"] .feed__tab:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--text-color);
+}
+
+/* ==========================
+   Responsive
+   ========================== */
+
+@media (max-width: 1024px) {
+    .feed__inner {
+        max-width: 760px;
+    }
+}
+
+@media (max-width: 768px) {
+    .feed__inner {
+        max-width: 100%;
+        padding: var(--spacing-sm);
+    }
+
+    .feed__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .feed__header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .feed__controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .feed__list {
+        gap: var(--spacing-sm);
+    }
+}
+
 @media (max-width: 520px) {
     .feed__inner {
         padding: var(--spacing-sm);
     }
 
-    .feed__list {
-        gap: var(--spacing-sm);
+    .feed__title {
+        font-size: 1.1rem;
+    }
+
+    .feed__subtitle {
+        font-size: 0.82rem;
+    }
+
+    .feed__state {
+        padding: var(--spacing-md);
+    }
+
+    .feed__pagination {
+        flex-wrap: wrap;
     }
 }

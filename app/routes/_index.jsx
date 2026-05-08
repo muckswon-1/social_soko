@@ -4,11 +4,10 @@ import React, { useEffect, useRef } from "react";
 
 import styles from "../styles/landing-page.css?url";
 import { useDispatch, useSelector } from "react-redux";
-import { selectAuthBootstrapping, selectAuthUser, setUser } from "../features/auth/authSlice";
-
-import GuestFeedPage from "./guest/GuestFeedPage";
-import FeedPage from "./pages/FeedPage";
+import { selectAuthBootstrapping, selectAuthUser } from "../features/auth/authSlice";
 import { verifySession } from "../features/auth/authThunk";
+import GuestHomeFeedPage from "./guest/GuestHomeFeedPage";
+import HomeFeedPage from "./pages/HomeFeedPage";
 
 
 /**
@@ -36,5 +35,5 @@ const dispatch = useDispatch();
 
   if(bootstrapping) return <div>Loading...</div>
 
-  return guest ? <GuestFeedPage /> : <FeedPage />
+  return guest ? <GuestHomeFeedPage /> : <HomeFeedPage />
 }
